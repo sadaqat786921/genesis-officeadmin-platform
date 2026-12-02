@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react';
-import { FileText, FileSignature, Mail, Send, CheckCircle2, FlaskConical, Paperclip } from 'lucide-react';
+import { FileText, FileSignature, Mail, Send, CheckCircle2, Paperclip } from 'lucide-react';
 import { Btn, Card, Chip } from './ui';
 import { nowStamp } from './data';
 
@@ -83,7 +83,6 @@ export function PackAttach({ kind }: { kind: PackKind }) {
 /** Welcome pack status on a landlord, tenant, contractor or client page. */
 export function PackCard({ id, kind, email, name }: { id: string; kind: PackKind; email: string; name: string }) {
   const list = usePacks(); const p = packOf(list, id);
-  const first = name.split(' ')[0];
   return <Card title="Welcome pack" action={p ? <Chip tone={p.confirmed ? 'ok' : 'warn'}>{p.confirmed ? 'Confirmed' : 'Sent'}</Chip> : <Chip>Not sent</Chip>}>
     {p ? <>
       <div className="packsteps">
@@ -92,7 +91,6 @@ export function PackCard({ id, kind, email, name }: { id: string; kind: PackKind
       </div>
       <div className="packkv"><span>Sent to</span><b>{p.email}</b><span>Files</span><b>{p.files.length} documents</b>{p.reminded && !p.confirmed && <><span>Reminder</span><b>{p.reminded}</b></>}</div>
       {!p.confirmed && <div className="flex wrap" style={{ gap: 8 }}><Btn sm kind="outline" icon={<Send size={14} />} onClick={() => remindPack(id)}>Send a reminder</Btn></div>}
-      {!p.confirmed && <div className="demo"><span className="flex" style={{ gap: 6 }}><FlaskConical size={14} /><b>Working design: {first}'s side</b></span><span className="caption">In the live product {first} ticks "I have received and read my welcome pack" in their portal.</span><div><Btn sm kind="outline" icon={<CheckCircle2 size={14} />} onClick={() => confirmPack(id)}>{first} confirms</Btn></div></div>}
     </> : <>
       <span className="caption">Goes out with the login email.</span>
       <Btn sm kind="outline" icon={<Send size={14} />} onClick={() => sendPack(id, kind, email)}>Send welcome pack</Btn>
