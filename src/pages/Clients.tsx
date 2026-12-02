@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Building2, Wrench, Send, Receipt, Mail, Phone, Plus, ArrowRight, Home, FileText } from 'lucide-react';
+import { PackCard } from '../welcome';
 import { useStore, useLookups, money } from '../store';
 import { Avatar, Btn, Card, Chip, DetailHead, KV, Kpi, MiniSearch, PageTabs, Stat, Tabs, Timeline, Empty, When } from '../ui';
 import { PageHeader, crumbsFor } from '../Shell';
@@ -70,7 +71,7 @@ function ClientList() {
 
 function ClientPage({ id }: { id: string }) {
   const s = useStore(); const c = s.clients.find(x => x.id === id)!;
-  const [tab, setTab] = useState<'requests' | 'quotes' | 'homes' | 'invoices' | 'history'>('requests'); const [add, setAdd] = useState(false); const setQb = (j: Job | 'new') => s.go('clients', editorLink('quote', j === 'new' ? undefined : j.id, id));
+  const [tab, setTab] = useState<'requests' | 'quotes' | 'homes' | 'invoices' | 'pack' | 'history'>('requests'); const [add, setAdd] = useState(false); const setQb = (j: Job | 'new') => s.go('clients', editorLink('quote', j === 'new' ? undefined : j.id, id));
   const homes = s.properties.filter(p => p.owner === id); const jobs = s.jobs.filter(j => homes.some(h => h.id === j.property));
   const invs = s.invoices.filter(i => i.toKind === 'Client' && i.to === id);
   const owed = invs.reduce((a, i) => a + i.amount - i.paid, 0);
@@ -81,7 +82,8 @@ function ClientPage({ id }: { id: string }) {
       meta={[['Contact', c.contact], ['Email', c.email], ['Phone', c.phone], ['Client since', c.joined]]}
       aside={<div className="flex" style={{ gap: 8 }}><Btn sm kind="outline" icon={<Phone size={14} />} onClick={() => s.toast('Calling ' + c.phone)}>Call</Btn><Btn sm kind="outline" icon={<Mail size={14} />} onClick={() => s.toast('Email opened to ' + c.email)}>Email</Btn></div>} />
     <div className="grid g4"><Stat label="Homes" value={homes.length} /><Stat label="Open requests" value={jobs.filter(j => !DONE_JOB.includes(j.status)).length} tone="info" /><Stat label="Unpaid" value={money(owed)} tone={owed ? 'warn' : 'ok'} sub={`${invs.filter(i => i.overdue).length} overdue`} /><Stat label="Payment terms" value={c.terms} /></div>
-    <PageTabs value={tab} onChange={setTab} items={[{ id: 'requests', label: 'Job requests', count: jobs.length }, { id: 'quotes', label: 'Send quote', count: quoteList(jobs).length }, { id: 'homes', label: 'Homes', count: homes.length }, { id: 'invoices', label: 'Invoices', count: invs.length }, { id: 'history', label: 'History' }]} />
+    <PageTabs value={tab} onChange={setTab} items={[{ id: 'requests', label: 'Job requests', count: jobs.length }, { id: 'quotes', label: 'Send quote', count: quoteList(jobs).length }, { id: 'homes', label: 'Homes', count: homes.length }, { id: 'invoices', label: 'Invoices', count: invs.length }, { id: 'pack', label: 'Welcome pack' }, { id: 'history', label: 'History' }]} />
+    {tab === 'pack' && <div className="grid g2"><PackCard id={c.id} kind="Client" email={c.email} name={c.contact || c.name} /></div>}
     {tab === 'requests' && <Card title="Job requests"><JobTable list={jobs} route="clients" /></Card>}
     {tab === 'homes' && <Card title="Homes" sub="Unmanaged. The client looks after tenants and rent."><div className="grid g3">{homes.map(p => <button key={p.id} className="kcard" onClick={() => s.go('properties', p.id)}><div className="photo" style={{ height: 120, backgroundImage: `url(${p.photo})` }} /><b>{p.address}</b><span className="caption">{p.area} · Office Admin {adminName(p.admin)}</span></button>)}{!homes.length && <Empty icon={<Home size={22} />}>No homes yet.</Empty>}</div></Card>}
     {tab === 'invoices' && <Card title="Invoices"><InvoiceTable list={invs} /></Card>}

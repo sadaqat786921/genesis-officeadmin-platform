@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { HardHat, PauseCircle, PlayCircle, FileWarning, Receipt, Mail, Phone, Trash2, Upload, Eye, Check, ArrowRight, Star, UserPlus, Send } from 'lucide-react';
+import { PackCard } from '../welcome';
 import { useStore, useLookups, money } from '../store';
 import { daysFrom, type Contractor } from '../data';
 import { SUPERVISOR } from '../data';
@@ -85,6 +86,7 @@ function ContractorPage({ id }: { id: string }) {
       <div className="col">
         {expired.length ? <ActionCard tone="warn" title="Documents" text={`${expired.map(d => d.name).join(', ')} ended. Upload the new one to un-pause.`}><Btn block icon={<Upload size={16} />} onClick={() => setM(`up${c.kyc.indexOf(expired[0])}`)}>Upload new document</Btn></ActionCard>
           : <ActionCard tone="ok" title="Documents" text="All documents are in date." />}
+        <PackCard id={c.id} kind="Contractor" email={c.email} name={c.contact || c.name} />
         <Card title="Document expiry"><div className="divlist">{c.kyc.filter(d => d.expires && d.expires !== '—').map(d => <div key={d.name} className="item"><b className="grow small">{d.name}</b><span className="caption">{d.expires}</span></div>)}</div></Card>
       </div>
     </div>}

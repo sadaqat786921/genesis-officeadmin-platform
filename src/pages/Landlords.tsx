@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Plus, Mail, Home, UserCheck, Pencil, ShieldCheck, ClipboardCheck, Wrench, Receipt, ArrowRight, Phone, Wallet, Globe2 } from 'lucide-react';
+import { PackCard } from '../welcome';
 import { useNrl, recordOf, needsTax, blockOf } from '../nrl';
 import { NrlCard, TaxChip } from './Tax';
 import { useStore, useLookups, money, landlordBudget, budgetTone } from '../store';
@@ -91,6 +92,7 @@ function LandlordPage({ id }: { id: string }) {
         </Card>
       </div>
       <div className="col">
+        <PackCard id={l.id} kind="Landlord" email={l.email} name={l.name} />
         <Card title="Contact and billing"><KV rows={[['Email', l.email], ['Phone', l.phone], ['Billing address', l.billing], ['Bank for payouts', l.bank], ['ID checks', 'Not needed for landlords']]} /></Card>
         <Card title="Plan"><div className="flex" style={{ gap: 14 }}><span className="metric">{l.plan}%</span><PlanPrice plan={l.plan} /></div><span className="caption">Job limit {money(PLAN[l.plan].limit)}. Jobs above this go to {SUPERVISOR} to approve.</span><Btn sm kind="outline" onClick={() => setPlanReq(true)}>Ask for a plan change</Btn></Card>
         <AllowanceCard l={l} />

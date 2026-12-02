@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { UserCheck, LogOut, DoorOpen, AlertTriangle, Mail, Phone, Bell, PoundSterling, Wrench, Plus, FileSignature, ShieldCheck, ClipboardCheck, ArrowRight, Eye, CalendarClock, CheckCircle2, Wallet, Home } from 'lucide-react';
+import { PackCard } from '../welcome';
 import { useStore, useLookups, money, rentStatus } from '../store';
 import { MONTHS, MOVE_OUT_STEPS, fmtDate, nowStamp, parseDate, type Comm, type RentRow, type Tenant, type TenantStatus, type DocStatus } from '../data';
 import { isLeased, LSP_NAME } from '../pricing';
@@ -106,6 +107,7 @@ function TenantPage({ id }: { id: string }) {
         {t.status === 'Live' && (owed > 0 ? <ActionCard tone="warn" title="Rent" text={`${money(owed)} is ${rs?.tone === 'err' ? 'late' : 'due'}. Send a reminder or record a payment.`}><Btn block icon={<Bell size={16} />} onClick={remind}>Send rent reminder</Btn><Btn block kind="outline" icon={<PoundSterling size={16} />} onClick={() => setM('pay')}>Record payment</Btn></ActionCard>
           : <ActionCard tone="ok" title="All good" text={`Rent is paid. Next rent of ${money(t.rent)} is due on ${nextDue}.`} />)}
         {t.status === 'Moving out' && mo && <ActionCard tone="warn" title="Moving out" text={`Leaving on ${mo.date}. Next: ${MOVE_OUT_STEPS[mo.step + 1] ?? 'done'}.`}><Btn block onClick={() => setTab('moveout')}>Open move-out</Btn></ActionCard>}
+        <PackCard id={t.id} kind="Tenant" email={t.email} name={t.name} />
         {t.status === 'Moved out' && mo && <ActionCard tone="neutral" title="Moved out" text={`Left on ${mo.date}. Deposit returned${mo.deduction ? ` with ${money(mo.deduction)} kept for ${mo.deductionNote?.toLowerCase()}` : ' in full'}.`} />}
         <Card title="Open issues" action={<Btn sm kind="ghost" onClick={() => setTab('issues')}>See all</Btn>}>{openIssues.length ? <div className="divlist">{openIssues.map(j => <button key={j.id} className="item click" onClick={() => s.go('jobs', j.id)}><span className="tile t-info"><Wrench size={16} /></span><div className="stack grow"><b>{j.title}</b><span className="caption">{j.reported}</span></div><Chip tone="info">{j.status}</Chip></button>)}</div> : <span className="caption">No open issues.</span>}</Card>
       </div>

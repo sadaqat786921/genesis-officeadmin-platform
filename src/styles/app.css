@@ -1011,3 +1011,18 @@ tr.static { cursor: default; } tr.static:hover td { background: none; }
 .doc-room-kv { display: grid; grid-template-columns: 70px 1fr; gap: 1px 8px; font-size: 11px; margin-top: 3px; }
 .doc-room-kv span { color: var(--text-tertiary); }
 @media (max-width: 760px) { .doc-rooms { grid-template-columns: 1fr; } }
+
+/* ---------- Welcome packs (src/welcome.tsx) ---------- */
+.packatt { display: flex; flex-direction: column; gap: 8px; padding-top: 10px; border-top: 1px solid var(--border-default); }
+.packfiles { display: flex; flex-wrap: wrap; gap: 6px; }
+.packfile { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border: 1px solid var(--border-default); border-radius: 8px; background: var(--bg-surface); font-size: 12px; font-weight: 600; color: var(--text-primary); }
+.packfile svg { color: var(--text-brand); flex: none; }
+.packfile em { font-style: normal; font-weight: 500; font-size: 11px; color: var(--ok); }
+.packsteps { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.packsteps span { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--border-default); font-size: 12.5px; font-weight: 700; color: var(--text-tertiary); }
+.packsteps span svg { margin-bottom: 2px; }
+.packsteps span.on { border-color: var(--ok-bg); background: var(--ok-bg); color: var(--ok); }
+.packsteps em { font-style: normal; font-weight: 500; font-size: 11px; color: var(--text-secondary); }
+.packkv { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 14px; font-size: 12.5px; }
+.packkv span { color: var(--text-tertiary); }
+.packkv b { font-weight: 600; text-align: right; overflow-wrap: anywhere; }

@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { PipeBoard, PersonChips, PipeStats, ChaseBar, ViewToggle, MoveModal, STALE_DAYS, type PCol, type PCard, type Turn, type MoveOption } from './pipeline';
 import { Plus, Home, UserCheck, Mail, CheckCircle2, XCircle, FileSignature, PoundSterling, Search as SearchIcon, CalendarClock, KeyRound, ArrowRight, Eye, Check, X, Send, Undo2, Users, Clock, Briefcase, PawPrint, MapPin, BellRing } from 'lucide-react';
+import { PackAttach, sendPack } from '../welcome';
 import { useStore, useLookups, money } from '../store';
 import { LET_STAGES, KYC_DOCS, TODAY_LABEL, PORTAL, daysFrom, fmtDate, nowStamp, parseDate, type Applicant, type Comm, type RefStatus } from '../data';
 import { ME_NAME, ME, SUPERVISOR } from '../data';
@@ -293,6 +294,7 @@ function MovedInModal({ a, onClose }: { a: Applicant; onClose: () => void }) {
     <KV rows={[['Home', `${p?.address}${a.room ? ' · ' + a.room : ''}`], ['Start date', a.moveIn], ['Rent', money(rent) + ' pcm'], ['Deposit', money(a.deposit)]]} />
     <label className="check"><input type="checkbox" checked={keys} onChange={e => setKeys(e.target.checked)} /> Keys handed over and meter readings taken</label>
     <label className="check"><input type="checkbox" checked={ok} onChange={e => setOk(e.target.checked)} /> First month's rent and deposit are in the bank</label>
+    <div className="card flat" style={{ background: 'var(--bg-subtle)' }}><b>To: {a.email}</b><span className="small">Subject: Welcome to your new home</span><PackAttach kind="Tenant" /></div>
   </Modal>;
 }
 
@@ -300,7 +302,8 @@ function createTenant(s: S, a: Applicant, rent: number, hmo: boolean) {
   const tid = 'T' + Date.now() % 10000;
   const start = a.moveIn.includes(' ') ? a.moveIn : TODAY_LABEL;
   const sd = parseDate(start); const end = new Date(sd); end.setFullYear(end.getFullYear() + 1); end.setDate(end.getDate() - 1);
-  s.setTenants(ts => [{ id: tid, name: a.name, email: a.email, phone: a.phone, property: a.property, room: a.room, rent, deposit: a.deposit, depositRef: 'DPS-' + (600000 + Date.now() % 99999), depositScheme: 'DPS', start, end: fmtDate(end), status: 'Live', employment: a.employment, emergency: '—', rentDay: sd.getDate(), kyc: a.kyc, comms: [...a.comms, sys('Moved in. Tenant account created.')], applicant: a.id }, ...ts]);
+  s.setTenants(ts => [{ id: tid, name: a.name, email: a.email, phone: a.phone, property: a.property, room: a.room, rent, deposit: a.deposit, depositRef: 'DPS-' + (600000 + Date.now() % 99999), depositScheme: 'DPS', start, end: fmtDate(end), status: 'Live', employment: a.employment, emergency: '—', rentDay: sd.getDate(), kyc: a.kyc, comms: [...a.comms, sys('Moved in. Tenant account created. Welcome pack sent.')], applicant: a.id }, ...ts]);
+  sendPack(tid, 'Tenant', a.email);
   s.setRent(rs => [{ id: 'R' + Date.now() % 10000, tenant: tid, month: 'Oct 2026', due: start, amount: rent, paid: rent, history: [{ date: TODAY_LABEL, amount: rent, note: 'Paid before move-in' }], reminders: [] }, ...rs]);
   s.setApplicants(as => as.map(x => x.id === a.id ? { ...x, stage: 6, since: TODAY_LABEL, tenant: tid, comms: [...x.comms, sys('Keys handed over. Now a live tenant.')] } : x));
   s.setProperties(ps => ps.map(p => p.id === a.property ? { ...p, status: hmo ? 'Partly let' : 'Let' } : p));

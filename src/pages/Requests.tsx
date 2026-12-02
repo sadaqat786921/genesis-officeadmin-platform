@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { CheckCircle2, XCircle, Mail, Wrench, ArrowRight, MessageSquareReply, Phone, BellRing, Send, KeyRound, FileText, Plus, Gauge, Inbox, FlaskConical, UserPlus, Globe2 } from 'lucide-react';
+import { sendPack } from '../welcome';
 import { updateRecord, type NrlStatus } from '../nrl';
 import { useStore, useLookups, money, landlordBudget, budgetTone } from '../store';
 import { PLAN, nowStamp, ME, ME_NAME, SUPERVISOR, type Comm, type ReqKind, type SupReq } from '../data';
@@ -35,6 +36,7 @@ export function answerRequest(s: S, q: SupReq, ok: boolean, reply: string) {
   s.setRequests(rs => rs.map(x => x.id === q.id ? { ...x, status: ok ? 'Done' : 'Declined', reply, answered: nowStamp() } : x));
   if (ok && q.kind === 'New landlord' && q.data) {
     const lid = 'L' + (10 + s.landlords.length);
+    sendPack(lid, 'Landlord', q.data.email);
     s.setLandlords(ls => [...ls, { id: lid, name: q.data!.name, email: q.data!.email, phone: q.data!.phone, billing: q.data!.billing ?? '—', plan: (+q.data!.plan || 16) as 12 | 16 | 20, start: '15 Oct 2026', admin: ME, status: 'Invite sent', bank: '—', comms: [{ id: 'cm' + Date.now(), at: nowStamp(), by: SUPERVISOR, channel: 'Email', dir: 'out', subject: 'Your LSP account', text: 'Login email sent from Outlook.' }] }]);
     if (q.data.enquiry) s.setEnquiries(es => es.map(e => e.id === q.data!.enquiry ? { ...e, stage: 'Converted', converted: lid, comms: [...e.comms, { id: 'cm' + Date.now(), at: nowStamp(), by: SUPERVISOR, channel: 'System', text: 'Landlord account created by the Supervisor. Login email sent.' }] } : e));
     s.setRequests(rs => rs.map(x => x.id === q.id ? { ...x, link: { route: 'landlords', id: lid } } : x));

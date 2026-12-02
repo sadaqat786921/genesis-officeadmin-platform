@@ -101,3 +101,6 @@ The client has approved this design. When editing:
 - Rent: staff record what arrived in the bank. Part payments carry forward and trigger a reminder email.
 - Locked records (inspection reports and finished jobs) can only be unlocked with a reason. Earlier versions are kept.
 - Support access is allowed for a set time, can be stopped at any moment, and everything the support team opens is logged.
+
+## Welcome packs (`src/welcome.tsx`, same file as the Supervisor portal)
+- Packs are set in **Company Admin › Welcome packs**. The tenant pack goes out at **Moved in**; the landlord pack goes out when the Supervisor creates the landlord. **Welcome pack** card on landlord, tenant and contractor pages and a tab on the client page: Sent → Confirmed, Send a reminder.
